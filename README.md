@@ -29,7 +29,7 @@ ecommerce-agent/
 │   ├── static/js/app.js     # 交互逻辑
 │
 ├── config/                  # 配置模块
-│   ├── settings.env         # 环境变量配置
+│   ├── settings.env         # 环境变量配置（需自行创建，勿提交）
 │   └── __init__.py          # 配置加载
 │
 ├── data/                    # 数据目录
@@ -56,23 +56,54 @@ ecommerce-agent/
 
 ## 🚀 快速启动
 
-### 1. 安装依赖
+### 0. 获取源码
 
 ```bash
+git clone https://github.com/你的用户名/ecommerce-agent.git
+cd ecommerce-agent
+```
+
+### 1. 安装依赖
+
+建议使用 Python 3.10+ 虚拟环境：
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+国内下载缓慢时，可使用清华镜像源加速：
+
+```bash
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ### 2. 配置环境变量
 
-编辑 `config/settings.env`，设置 LLM API Key：
+仓库中**不包含**真实密钥文件（已被 `.gitignore` 排除）。请基于示例模板创建你自己的配置：
+
+```bash
+cp config/settings.env.example config/settings.env   # Windows: copy config\settings.env.example config\settings.env
+```
+
+编辑 `config/settings.env`，填入你自己的 `LLM_API_KEY`：
 
 ```env
-LLM_API_KEY=your-openai-api-key
-# 或使用国内模型：
-# LLM_PROVIDER=zhipu
-# LLM_MODEL=glm-4
-# LLM_API_KEY=your-zhipu-key
+# OpenAI 官方接口
+LLM_PROVIDER=openai
+LLM_MODEL=gpt-4
+LLM_API_KEY=your-api-key-here
+LLM_BASE_URL=https://api.openai.com/v1
+
+# 国内模型（如 DeepSeek，兼容 OpenAI 接口，仅需修改 BASE_URL）
+# LLM_PROVIDER=openai
+# LLM_MODEL=deepseek-chat
+# LLM_BASE_URL=https://api.deepseek.com/v1
+# LLM_API_KEY=your-deepseek-key
 ```
+
+> 安全提醒：切勿将真实的 `settings.env` 提交到远程仓库。API Key 属于敏感凭证，一旦泄露请立即在服务商后台重置。
 
 ### 3. 启动服务
 
@@ -165,4 +196,4 @@ python start.py
 
 ## 📜 License
 
-MIT License
+本项目基于 [MIT License](./LICENSE) 开源，详见 [LICENSE](./LICENSE) 文件。
