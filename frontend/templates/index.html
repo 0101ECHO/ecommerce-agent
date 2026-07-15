@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电商运营 Agent 系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <span class="logo-icon">🤖</span>
+            <span class="brand-text">电商运营 Agent 系统</span>
+            <span class="version-tag">v1.0</span>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">📊 数据看板</button>
+            <button class="tab-btn" onclick="switchTab('selection')">🎯 选品 Agent</button>
+            <button class="tab-btn" onclick="switchTab('pricing')">💰 定价 Agent</button>
+            <button class="tab-btn" onclick="switchTab('marketing')">📢 营销 Agent</button>
+            <button class="tab-btn" onclick="switchTab('knowledge')">📚 知识库</button>
+        </div>
+        <div class="nav-status">
+            <span id="system-status" class="status-badge status-ok">系统运行中</span>
+        </div>
+    </nav>
+
+    <!-- ========== 数据看板 ========== -->
+    <div id="tab-dashboard" class="tab-content active">
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">今日销量</div>
+                <div class="stat-value" id="today-sales">--</div>
+                <div class="stat-trend">↑ 12.3%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">今日营收</div>
+                <div class="stat-value" id="today-revenue">--</div>
+                <div class="stat-trend">↑ 8.5%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">库存预警</div>
+                <div class="stat-value" id="stock-alert">--</div>
+                <div class="stat-trend warning">⚠ 需关注</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">待处理任务</div>
+                <div class="stat-value" id="pending-tasks">--</div>
+                <div class="stat-trend">Agent就绪</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card wide">
+                <h3>📈 30天销售趋势</h3>
+                <canvas id="sales-chart"></canvas>
+            </div>
+            <div class="dashboard-card">
+                <h3>🏷 品类销售占比</h3>
+                <canvas id="category-chart"></canvas>
+            </div>
+            <div class="dashboard-card">
+                <h3>🤖 Agent 运行状态</h3>
+                <div id="agent-status-list" class="agent-list"></div>
+            </div>
+            <div class="dashboard-card wide">
+                <h3>📋 Agent 操作日志</h3>
+                <div id="agent-logs" class="log-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 选品 Agent ========== -->
+    <div id="tab-selection" class="tab-content">
+        <div class="agent-panel">
+            <h2>🎯 选品 Agent</h2>
+            <p class="agent-desc">AI驱动的选品决策，涵盖品类分析、竞品监控、市场调研和选品推荐</p>
+
+            <div class="agent-tools">
+                <div class="tool-card">
+                    <h4>品类分析</h4>
+                    <div class="tool-form">
+                        <select id="sel-category">
+                            <option value="美妆护肤">美妆护肤</option>
+                            <option value="3C数码">3C数码</option>
+                            <option value="家居生活">家居生活</option>
+                            <option value="服饰鞋包">服饰鞋包</option>
+                            <option value="食品饮料">食品饮料</option>
+                        </select>
+                        <button onclick="callSelectionTool('category')">分析品类趋势</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>竞品监控</h4>
+                    <div class="tool-form">
+                        <input id="sel-competitor-cat" type="text" placeholder="输入品类名称" value="美妆护肤">
+                        <button onclick="callSelectionTool('competitor')">监控竞品动态</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>市场调研</h4>
+                    <div class="tool-form">
+                        <input id="sel-market-keyword" type="text" placeholder="搜索关键词" value="精华液">
+                        <button onclick="callSelectionTool('market')">开始调研</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>选品推荐</h4>
+                    <div class="tool-form">
+                        <input id="sel-recommend-cat" type="text" placeholder="品类" value="美妆护肤">
+                        <input id="sel-recommend-budget" type="text" placeholder="预算范围" value="50-200">
+                        <button onclick="callSelectionTool('recommend')">获取推荐</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-area">
+                <h4>分析结果</h4>
+                <pre id="selection-result" class="result-box">等待分析...</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 定价 Agent ========== -->
+    <div id="tab-pricing" class="tab-content">
+        <div class="agent-panel">
+            <h2>💰 定价 Agent</h2>
+            <p class="agent-desc">智能定价决策：成本定价、竞品参考、动态调价、利润优化</p>
+
+            <div class="agent-tools">
+                <div class="tool-card">
+                    <h4>成本定价</h4>
+                    <div class="tool-form">
+                        <input id="price-cost" type="number" placeholder="成本价" value="50">
+                        <input id="price-margin" type="number" placeholder="目标毛利率" value="0.30" step="0.05">
+                        <button onclick="callPricingTool('cost')">计算定价</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>竞品参考定价</h4>
+                    <div class="tool-form">
+                        <input id="price-comp-cat" type="text" placeholder="品类" value="美妆护肤">
+                        <input id="price-comp-cost" type="number" placeholder="我们的成本" value="50">
+                        <button onclick="callPricingTool('competitor')">参考定价</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>动态调价</h4>
+                    <div class="tool-form">
+                        <input id="price-dynamic-current" type="number" placeholder="当前价格" value="128">
+                        <input id="price-dynamic-inventory" type="number" placeholder="库存" value="200">
+                        <select id="price-dynamic-demand">
+                            <option value="高">需求高</option>
+                            <option value="中" selected>需求中</option>
+                            <option value="低">需求低</option>
+                        </select>
+                        <button onclick="callPricingTool('dynamic')">动态调价</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>利润优化</h4>
+                    <div class="tool-form">
+                        <input id="price-profit-name" type="text" placeholder="商品名" value="精华液">
+                        <input id="price-profit-cost" type="number" placeholder="成本" value="50">
+                        <input id="price-profit-base" type="number" placeholder="基础价" value="128">
+                        <button onclick="callPricingTool('profit')">优化利润</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-area">
+                <h4>定价结果</h4>
+                <pre id="pricing-result" class="result-box">等待计算...</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 营销 Agent ========== -->
+    <div id="tab-marketing" class="tab-content">
+        <div class="agent-panel">
+            <h2>📢 营销 Agent</h2>
+            <p class="agent-desc">AI驱动的营销策划：文案生成、活动策划、受众分析、A/B测试</p>
+
+            <div class="agent-tools">
+                <div class="tool-card">
+                    <h4>文案生成</h4>
+                    <div class="tool-form">
+                        <input id="mkt-product" type="text" placeholder="商品名" value="玻尿酸精华液">
+                        <input id="mkt-points" type="text" placeholder="卖点（逗号分隔）" value="深层补水,提亮肤色,温和不刺激">
+                        <select id="mkt-style">
+                            <option value="情感共鸣">情感共鸣</option>
+                            <option value="功能导向">功能导向</option>
+                            <option value="性价比">性价比</option>
+                            <option value="社交种草">社交种草</option>
+                        </select>
+                        <button onclick="callMarketingTool('copywriting')">生成文案</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>活动策划</h4>
+                    <div class="tool-form">
+                        <input id="mkt-promo-product" type="text" placeholder="商品名" value="智能香薰机">
+                        <input id="mkt-promo-budget" type="number" placeholder="预算(元)" value="5000">
+                        <select id="mkt-promo-type">
+                            <option value="限时折扣">限时折扣</option>
+                            <option value="满减活动">满减活动</option>
+                            <option value="新品首发">新品首发</option>
+                            <option value="组合套餐">组合套餐</option>
+                        </select>
+                        <button onclick="callMarketingTool('promotion')">策划活动</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>受众分析</h4>
+                    <div class="tool-form">
+                        <input id="mkt-audience-cat" type="text" placeholder="品类" value="美妆护肤">
+                        <button onclick="callMarketingTool('audience')">分析受众</button>
+                    </div>
+                </div>
+                <div class="tool-card">
+                    <h4>A/B 测试</h4>
+                    <div class="tool-form">
+                        <input id="mkt-ab-product" type="text" placeholder="商品名" value="精华液">
+                        <select id="mkt-ab-dimension">
+                            <option value="文案">文案</option>
+                            <option value="价格">价格</option>
+                            <option value="图片">图片</option>
+                            <option value="投放">投放</option>
+                        </select>
+                        <button onclick="callMarketingTool('ab')">设计测试</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-area">
+                <h4>营销方案</h4>
+                <pre id="marketing-result" class="result-box">等待生成...</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 知识库 ========== -->
+    <div id="tab-knowledge" class="tab-content">
+        <div class="agent-panel">
+            <h2>📚 RAG 知识库</h2>
+            <p class="agent-desc">电商运营知识检索与智能问答系统</p>
+
+            <div class="knowledge-stats" id="knowledge-stats"></div>
+
+            <div class="knowledge-tools">
+                <div class="tool-card wide">
+                    <h4>🔍 知识检索</h4>
+                    <div class="tool-form">
+                        <input id="kg-search" type="text" placeholder="输入搜索关键词" value="选品方法论" style="width:60%">
+                        <button onclick="searchKnowledge()">搜索知识</button>
+                    </div>
+                </div>
+                <div class="tool-card wide">
+                    <h4>❓ 智能问答</h4>
+                    <div class="tool-form">
+                        <input id="kg-question" type="text" placeholder="输入你的问题" value="如何做好电商选品？" style="width:60%">
+                        <button onclick="askKnowledge()">提问</button>
+                    </div>
+                </div>
+                <div class="tool-card wide">
+                    <h4>📝 添加知识</h4>
+                    <div class="tool-form">
+                        <input id="kg-add-title" type="text" placeholder="标题" style="width:20%">
+                        <input id="kg-add-category" type="text" placeholder="分类" value="通用" style="width:20%">
+                        <textarea id="kg-add-content" placeholder="知识内容" style="width:100%;min-height:100px"></textarea>
+                        <button onclick="addKnowledge()">添加</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-area">
+                <h4>检索/问答结果</h4>
+                <pre id="knowledge-result" class="result-box">等待检索...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
